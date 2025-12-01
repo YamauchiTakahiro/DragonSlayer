@@ -15,7 +15,7 @@ CastleStage::~CastleStage()
 
 void CastleStage::Update()
 {
-
+	m_modelRender.Update();
 }
 
 void CastleStage::Render(RenderContext& rc)

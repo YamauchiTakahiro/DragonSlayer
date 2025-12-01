@@ -12,6 +12,7 @@ public:
 	void SetPosition(const Vector3& position)
 	{
 		m_position = position;
+		m_modelRender.SetPosition(position);
 	}
 
 	ModelRender m_modelRender;

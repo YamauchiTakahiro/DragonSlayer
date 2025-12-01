@@ -28,11 +28,20 @@ bool GameCamera::Start()
 		true,				//カメラと地形とのあたり判定を取るかどうかのフラグ。trueだとあたり判定を行う。
 		5.0f				//カメラに設定される球体コリジョンの半径。第３引数がtrueの時に有効になる。
 	);
+
+	//カメラのニアクリップとファークリップを設定する //おそらく近平面と遠平面
+	g_camera3D->SetNear(1.0f);
+	g_camera3D->SetFar(50000.0f);
+	
 	return true;
 }
 
 void GameCamera::Update()
 {
+	if(m_player==nullptr){
+		return;
+	}
+
 	//カメラを更新。
 	//注視点を計算する。
 	Vector3 target = m_player->m_position;

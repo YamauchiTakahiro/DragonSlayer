@@ -1,5 +1,8 @@
 #pragma once
 
+class Flag;
+class GrassLandGame;
+
 class Player : public IGameObject
 {
 public:
@@ -12,11 +15,23 @@ public:
 	void PlayAnimation();
 	void OnCollision();
 	void Hit();
+
+	void SetPosition(const Vector3& pos) 
+	{
+		m_position = pos; 
+		m_characterController.SetPosition(pos);
+		m_collisionObject->SetPosition(pos);
+	}
+
+	void SetRotation(const Quaternion& rot)
+	{
+		m_rotation = rot;
+	}
 	void Render(RenderContext& rc);
 
+private:
 	//メンバ変数
 	ModelRender m_modelRender;
-	Vector3 m_position;
 	enum EnAnimationClip {		//アニメーション。
 		enAnimationClip_Idle,
 		enAnimationClip_Walk,
@@ -26,12 +41,13 @@ public:
 	};
 	AnimationClip m_animationClips[enAnimationClip_Num];
 	CharacterController m_characterController;
+	Flag* m_flag;
+	GrassLandGame* m_grassLandGame;
 	Vector3 m_moveSpeed;
-	int m_doubleJump;
 	Quaternion m_rotation;
 	int m_playerState = 0;
-	int m_clearFlag = false;
-	int m_GrassLandMoveFlag = false;
-	int m_CastleMoveFlag = false;
-	nsK2Engine::CollisionObject* m_collisionObject;
+	CollisionObject* m_collisionObject = nullptr;
+
+public:
+	Vector3 m_position;
 };

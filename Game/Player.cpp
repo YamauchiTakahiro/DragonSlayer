@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "Player.h"
 #include "collision/CollisionObject.h"
+#include "Flag.h"
 
 Player::Player()
 {
@@ -13,13 +14,16 @@ Player::Player()
 	m_animationClips[enAnimationClip_Run].Load("Assets/animData/Player/run.tka");
 	m_animationClips[enAnimationClip_Run].SetLoopFlag(true);
 	//モデルを初期化する。
+	m_position = Vector3(0.0f, 0.0f, 0.0f);
 	m_modelRender.Init("Assets/modelData/unityChan.tkm", m_animationClips, enAnimationClip_Num, enModelUpAxisY);
 	m_characterController.Init(25.0f, 75.0f, m_position);
+	m_flag = FindGO<Flag>("flag");
+	OnCollision();
 }
 
 Player::~Player()
 {
-
+	DeleteGO(m_collisionObject);
 }
 
 void Player::Update()
@@ -31,6 +35,15 @@ void Player::Update()
 	PlayerState();
 
 	PlayAnimation();
+
+	Hit();
+
+	if (m_characterController.IsOnGround() == true)
+	{
+		m_collisionObject->SetIsEnable(false);
+	}
+	m_collisionObject->SetPosition(m_position);
+	m_collisionObject->Update();
 
 	//モデルを更新する。
 	m_modelRender.Update();
@@ -69,44 +82,74 @@ void Player::Move()
 	if (m_characterController.IsOnGround())
 	{
 		m_moveSpeed.y = 0.0f;
-		m_doubleJump = false;
+		m_flag->m_doubleJump = false;
 		if (g_pad[0]->IsTrigger(enButtonB))
 		{
 			m_moveSpeed.y = 240.0f;
+			g_soundEngine->ResistWaveFileBank(3, "Assets/sound/SE/jump.wav");
+			SoundSource* se = NewGO<SoundSource>(0);
+			se->Init(3);
+			se->Play(false);
+			se->SetVolume(3.5f);
 		}
 		else if (g_pad[0]->IsTrigger(enButtonA))
 		{
-			if (m_GrassLandMoveFlag == false && m_CastleMoveFlag == false)
+			if (m_flag->m_GrassLandMoveFlag == false && m_flag->m_CastleMoveFlag == false)
 			{
 				m_moveSpeed.y = 240.0f;
+				g_soundEngine->ResistWaveFileBank(3, "Assets/sound/SE/jump.wav");
+				SoundSource* se = NewGO<SoundSource>(0);
+				se->Init(3);
+				se->Play(false);
+				se->SetVolume(3.5f);
 			}
 		}
 	}
-	if (m_characterController.IsOnGround() == false && m_doubleJump == false)
+	if (m_characterController.IsOnGround() == false && m_flag->m_doubleJump == false)
 	{
 		if (g_pad[0]->IsTrigger(enButtonB))
 		{
 			m_moveSpeed.y = 240.0f;
-			m_doubleJump = true;
+			m_flag->m_doubleJump = true;
+			g_soundEngine->ResistWaveFileBank(3, "Assets/sound/SE/jump.wav");
+			SoundSource* se = NewGO<SoundSource>(0);
+			se->Init(3);
+			se->Play(false);
+			se->SetVolume(3.5f);
 		}
-		else if (g_pad[0]->IsTrigger(enButtonA))
+		if (g_pad[0]->IsTrigger(enButtonA))
 		{
-			if (m_GrassLandMoveFlag == false && m_CastleMoveFlag == false)
+			if (m_flag->m_GrassLandMoveFlag == false && m_flag->m_CastleMoveFlag == false)
 			{
 				m_moveSpeed.y = 240.0f;
-				m_doubleJump = true;
+				m_flag->m_doubleJump = true;
+				g_soundEngine->ResistWaveFileBank(3, "Assets/sound/SE/jump.wav");
+				SoundSource* se = NewGO<SoundSource>(0);
+				se->Init(3);
+				se->Play(false);
+				se->SetVolume(3.5f);
 			}
+		}
+		if (m_flag->m_jump == true)
+		{
+			m_moveSpeed.y = 240.0f;
+			m_flag->m_jump = false;
+			g_soundEngine->ResistWaveFileBank(3, "Assets/sound/SE/jump.wav");
+			SoundSource* se = NewGO<SoundSource>(0);
+			se->Init(3);
+			se->Play(false);
+			se->SetVolume(3.5f);
 		}
 
 	}
 	if (m_characterController.IsOnGround() == false)
 	{
-		m_moveSpeed.y -= 7.0f;
+		m_moveSpeed.y -= 8.0f;
 	}
 
 	if(m_characterController.IsOnGround() == false)
 	{
-		OnCollision();
+		m_collisionObject->SetIsEnable(true);
 	}
 
 	m_position = m_characterController.Execute(m_moveSpeed, 2.0f / 60.0f);
@@ -129,6 +172,7 @@ void Player::PlayerState()
 	if (m_characterController.IsOnGround() == false)
 	{
 		m_playerState = 1;
+
 
 		return;
 	}
@@ -175,14 +219,40 @@ void Player::Render(RenderContext& rc)
 
 void Player::OnCollision()
 {
-	nsK2Engine::CollisionObject* collisionObject = NewGO<nsK2Engine::CollisionObject>(0);
-	Vector3 collisionPosition = m_position;
+	m_collisionObject = NewGO<CollisionObject>(0);
 
-	collisionObject->CreateSphere(collisionPosition, Quaternion::Identity, 20.0f);
-	collisionObject->SetName("Player");
+	m_collisionObject->CreateSphere(m_position, Quaternion::Identity, 20.0f);
+	m_collisionObject->SetName("Player");
+	m_collisionObject->SetIsEnable(false);
+	m_collisionObject->SetIsEnableAutoDelete(false);
 }
 
 void Player::Hit()
 {
+	const auto& collisions = g_collisionObjectManager->FindCollisionObjects("Slim");
+	for (auto collision : collisions)
+	{
+		if (collision->IsHit(m_characterController) == true)
+		{
+			m_flag->m_damageFlag = true;
+		}
+	}
 
+	const auto& collisions2 = g_collisionObjectManager->FindCollisionObjects("TurtleShell");
+	for (auto collision : collisions2)
+	{
+		if (collision->IsHit(m_characterController) == true)
+		{
+			m_flag->m_damageFlag = true;
+		}
+	}
+
+	const auto& collisions3 = g_collisionObjectManager->FindCollisionObjects("Boss");
+	for (auto collision : collisions3)
+	{
+		if (collision->IsHit(m_characterController) == true)
+		{
+			m_flag->m_damageFlag = true;
+		}
+	}
 }

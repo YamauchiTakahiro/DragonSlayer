@@ -13,7 +13,6 @@
     </ClCompile>
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="Player.cpp" />
-    <ClCompile Include="Enemy1.cpp" />
     <ClCompile Include="BackGround.cpp" />
     <ClCompile Include="GameCamera.cpp" />
     <ClCompile Include="GrassLand.cpp" />
@@ -23,6 +22,18 @@
     <ClCompile Include="GrassLandGame.cpp" />
     <ClCompile Include="CastleGame.cpp" />
     <ClCompile Include="TurtleShell.cpp" />
+    <ClCompile Include="Slim.cpp" />
+    <ClCompile Include="GoalFlag.cpp" />
+    <ClCompile Include="Flag.cpp" />
+    <ClCompile Include="Title.cpp" />
+    <ClCompile Include="GameOver.cpp" />
+    <ClCompile Include="GameClear.cpp" />
+    <ClCompile Include="UI.cpp" />
+    <ClCompile Include="GameUI.cpp" />
+    <ClCompile Include="Loading.cpp" />
+    <ClCompile Include="Shell.cpp" />
+    <ClCompile Include="Boss.cpp" />
+    <ClCompile Include="SoundManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="stdafx.h" />
@@ -31,7 +42,6 @@
     </ClInclude>
     <ClInclude Include="Game.h" />
     <ClInclude Include="Player.h" />
-    <ClInclude Include="Enemy1.h" />
     <ClInclude Include="BackGround.h" />
     <ClInclude Include="GameCamera.h" />
     <ClInclude Include="GrassLand.h" />
@@ -41,5 +51,21 @@
     <ClInclude Include="GrassLandGame.h" />
     <ClInclude Include="CastleGame.h" />
     <ClInclude Include="TurtleShell.h" />
+    <ClInclude Include="Slim.h" />
+    <ClInclude Include="GoalFlag.h" />
+    <ClInclude Include="Flag.h" />
+    <ClInclude Include="Title.h" />
+    <ClInclude Include="GameOver.h" />
+    <ClInclude Include="GameClear.h" />
+    <ClInclude Include="UI.h" />
+    <ClInclude Include="GameUI.h" />
+    <ClInclude Include="Loading.h" />
+    <ClInclude Include="Shell.h" />
+    <ClInclude Include="Boss.h" />
+    <ClInclude Include="resource.h" />
+    <ClInclude Include="SoundManager.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="Game.rc" />
   </ItemGroup>
 </Project>

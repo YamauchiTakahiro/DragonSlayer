@@ -6,13 +6,15 @@ public:
 	~CastleStage();
 	void Update();
 
-	//•`‰æŠÖ”B
-	void Render(RenderContext& rc);
-
 	void SetPosition(const Vector3& position)
 	{
 		m_position = position;
+		m_modelRender.SetPosition(position);
 	}
+
+	//•`‰æŠÖ”B
+	void Render(RenderContext& rc);
+
 
 	ModelRender m_modelRender;
 	Vector3 m_position;
