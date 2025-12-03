@@ -31,6 +31,7 @@ void Slim::Update()
 	Time();
 	Move();
 	Rotate();
+	Hit();
 	SlimAnimation();
 	//モデルを更新する。
 	m_collisionObject->SetPosition(m_position);
@@ -39,11 +40,20 @@ void Slim::Update()
 	{
 		m_collisionObject->SetIsEnable(true);
 	}
-	Hit();
 	if (m_position.y <= -1000)
 	{
 		DeleteGO(this);
 		m_flag->m_enemyCount--;
+	}
+	if (m_isDie == true)
+	{
+		SlimDieTime();
+	}
+	if (m_slimDieTime >= 1.5f)
+	{
+		m_flag->m_enemyCount--;
+		m_flag->m_score += 100;
+		Die();
 	}
 	m_modelRender.Update();
 }
@@ -52,14 +62,14 @@ void Slim::Move()
 {
 	Vector3 toPlayer = m_player->m_position - m_position;
 	float distToPlayer = toPlayer.Length();
-	if (distToPlayer <= 500)
+	if (distToPlayer <= 500 && m_slimState != 3)
 	{
 		toPlayer.Normalize();
 		m_moveSpeed = toPlayer * 100.0f;
 		m_moveSpeed.y = 0.0f;
 		m_slimState = 2;
 	}
-	else if (distToPlayer > 500)
+	else if (distToPlayer > 500 && m_slimState != 3)
 	{
 		m_moveSpeed = toPlayer * 0.0f;
 		m_slimState = 0;
@@ -128,15 +138,10 @@ void Slim::Hit()
 			se->Init(4);
 			se->Play(false);
 			se->SetVolume(3.5f);
-			m_flag->m_enemyCount--;
-			m_flag->m_score += 100;
 			m_flag->m_jump = true;
 			m_flag->m_doubleJump = false;
 			m_slimState = 3;
-			if (m_modelRender.IsPlayingAnimation() == true)
-			{
-				DeleteGO(this);
-			}
+			m_isDie = true;
 		}
 	}
 }
@@ -144,6 +149,16 @@ void Slim::Hit()
 void Slim::Time()
 {
 	m_time += g_gameTime->GetFrameDeltaTime();
+}
+
+void Slim::SlimDieTime()
+{
+	m_slimDieTime += g_gameTime->GetFrameDeltaTime();
+}
+
+void Slim::Die()
+{
+	DeleteGO(this);
 }
 
 void Slim::Render(RenderContext& rc)

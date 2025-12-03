@@ -15,6 +15,8 @@ public:
 	void OnCollision();
 	void Hit();
 	void Time();
+	void SlimDieTime();
+	void Die();
 	void Render(RenderContext& rc);
 
 
@@ -56,7 +58,9 @@ private:
 	Player* m_player;
 	Flag* m_flag;
 	float m_time = 0.0f;
+	float m_slimDieTime = 0.0f;
 	int m_slimState = 0;
+	bool m_isDie = false;
 };
 
 
